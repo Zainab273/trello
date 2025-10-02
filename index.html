@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trello Simple</title>
+  <style>
+    body {
+      margin:0;
+      font-family: Arial, sans-serif;
+      background:#f4f7fb;
+    }
+    header {
+      background:#2b6cb0; 
+      color:#fff; 
+      padding:10px;
+    }
+    .content {
+      display:flex;
+      height:100vh;
+    }
+    aside {
+      width:180px; 
+      background:#fff; 
+      padding:15px; 
+      border-right:1px solid #ddd;
+    }
+    aside ul {
+      list-style:none; 
+      padding:0;
+    }
+    aside li {
+      margin:10px 0;
+    }
+    main {
+      flex:1; 
+      padding:15px; 
+      overflow:auto;
+    }
+    .board {
+      display:flex; 
+      gap:15px;
+    }
+    .list {
+      background:#fff; 
+      padding:10px; 
+      border-radius:8px;
+      min-width:220px; 
+      display:flex; 
+      flex-direction:column;
+    }
+    .list h3 {
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center; 
+      margin:0;
+    }
+    .cards {
+      flex:1; display:flex; 
+      flex-direction:column; 
+      gap:6px; 
+      margin:8px 0;
+    }
+    .card {
+      background:#f9fafb; 
+      padding:6px;
+      border-radius:5px; 
+      cursor:grab; 
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center;
+    }
+    .ghost {
+      opacity:0.5; 
+      border:1px dashed #999;
+    }
+    input, button {
+      padding:6px; 
+      border:1px solid #ddd; 
+      border-radius:4px;
+    }
+    .add-card, .add-list {
+      display:flex; 
+      gap:5px; 
+      margin-top:5px;
+    }
+    .del-btn {
+      background:#e11d48; 
+      color:#fff; 
+      border:none; 
+      padding:2px 6px; 
+      border-radius:4px; 
+      cursor:pointer; 
+      font-size:12px;
+    }
+  </style>
+</head>
+<body>
+  <!------------------------------------ HEADER ------------------------------------->
+  <header>
+    <h1>Trello</h1>
+  </header>
+
+  <div class="content">
+    <!------------------------------------ Sidebar ------------------------------------>
+    <aside>
+      <ul>
+        <li>Boards</li>
+        <li>Templates</li>
+        <li>Home</li>
+      </ul>
+    </aside>
+
+    <!---------------------------------- Main Content ---------------------------------->
+    <main>
+      <section class="board" id="board">
+        <!-- Add New List -->
+        <div class="list">
+          <h3>Add List</h3>
+          <div class="add-list">
+            <input id="newList" type="text" placeholder="List title">
+            <button onclick="addList()">Add</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE = "trello-simple";
+    let data = JSON.parse(localStorage.getItem(STORAGE)) || [
+      {title:"To Do", cards:["Sample Task 1","Sample Task 2"]},
+      {title:"In Progress", cards:["Sample Task 3"]},
+      {title:"Done", cards:["Sample Task 4"]}
+    ];
+    const board = document.getElementById("board");
+
+    function save(){ localStorage.setItem(STORAGE, JSON.stringify(data)); }
+
+    function render(){
+      // clear all lists except last "Add List"
+      [...board.querySelectorAll(".list:not(:last-child)")].forEach(el=>el.remove());
+      data.forEach((col,colIndex)=>{
+        const list=document.createElement("div");
+        list.className="list";
+        list.innerHTML=`
+          <h3>${col.title} <button class="del-btn" onclick="deleteList(${colIndex})">✕</button></h3>
+          <div class="cards"></div>
+        `;
+        const cardsEl=list.querySelector(".cards");
+
+        // show cards
+        col.cards.forEach((text,cardIndex)=>{
+          const c=document.createElement("div");
+          c.className="card";
+          c.draggable=true;
+          c.innerHTML=`<span>${text}</span> <button class="del-btn" onclick="deleteCard(${colIndex},${cardIndex})">✕</button>`;
+          
+          c.addEventListener("dragstart", e=>{
+            e.dataTransfer.setData("text", JSON.stringify({from:colIndex,i:cardIndex}));
+            setTimeout(()=>c.classList.add("ghost"),0);
+          });
+          c.addEventListener("dragend", ()=>c.classList.remove("ghost"));
+          cardsEl.appendChild(c);
+        });
+
+        // drop
+        cardsEl.addEventListener("dragover", e=>e.preventDefault());
+        cardsEl.addEventListener("drop", e=>{
+          e.preventDefault();
+          const {from,i}=JSON.parse(e.dataTransfer.getData("text"));
+          if(from===colIndex) return;
+          const [card]=data[from].cards.splice(i,1);
+          data[colIndex].cards.push(card);
+          save(); render();
+        });
+
+        // add card
+        const add=document.createElement("div");
+        add.className="add-card";
+        add.innerHTML=`<input type="text" placeholder="New card"><button>Add</button>`;
+        add.querySelector("button").onclick=()=>{
+          const val=add.querySelector("input").value.trim();
+          if(!val) return;
+          data[colIndex].cards.push(val);
+          save(); render();
+        };
+        list.appendChild(add);
+
+        board.insertBefore(list, board.lastElementChild);
+      });
+    }
+// add...................................
+
+    function addList(){
+      const val=document.getElementById("newList").value.trim();
+      if(!val) return;
+      data.push({title:val,cards:[]});
+      document.getElementById("newList").value="";
+      save(); render();
+    }
+// delete...................................
+    function deleteList(index){
+      if(confirm("Delete this list and all its cards?")){
+        data.splice(index,1);
+        save(); render();
+      }
+    }
+
+    function deleteCard(colIndex, cardIndex){
+      data[colIndex].cards.splice(cardIndex,1);
+      save(); render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
