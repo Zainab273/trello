@@ -11,9 +11,10 @@
       background:#f4f7fb;
     }
     header {
-      background:#2b6cb0; 
+      background: linear-gradient(135deg, #6c5ce7, #341f97);
       color:#fff; 
-      padding:10px;
+      padding:12px;
+      text-align:center;
     }
     .content {
       display:flex;
@@ -31,15 +32,26 @@
     }
     aside li {
       margin:10px 0;
+      cursor:pointer;
+      padding:8px;
+      border-radius:6px;
+      transition:0.3s;
+    }
+    aside li:hover {
+      background:#eee;
     }
     main {
       flex:1; 
       padding:15px; 
       overflow:auto;
     }
+
+    /* Boards */
     .board {
       display:flex; 
       gap:15px;
+      flex-wrap: nowrap;
+      align-items:flex-start;
     }
     .list {
       background:#fff; 
@@ -48,15 +60,18 @@
       min-width:220px; 
       display:flex; 
       flex-direction:column;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
     }
     .list h3 {
       display:flex; 
       justify-content:space-between; 
       align-items:center; 
       margin:0;
+      color:#341f97;
     }
     .cards {
-      flex:1; display:flex; 
+      flex:1; 
+      display:flex; 
       flex-direction:column; 
       gap:6px; 
       margin:8px 0;
@@ -69,6 +84,7 @@
       display:flex; 
       justify-content:space-between; 
       align-items:center;
+      box-shadow:0 1px 3px rgba(0,0,0,0.1);
     }
     .ghost {
       opacity:0.5; 
@@ -93,6 +109,63 @@
       cursor:pointer; 
       font-size:12px;
     }
+    button {
+      background: linear-gradient(135deg,#6c5ce7,#341f97);
+      color:#fff;
+      border:none;
+      cursor:pointer;
+    }
+    button:hover {
+      opacity:0.9;
+    }
+
+    /* Home */
+    #home .hero {
+      text-align:center;
+      background: linear-gradient(135deg,#6c5ce7,#341f97);
+      color:white;
+      padding:50px 20px;
+      border-radius:12px;
+    }
+    #home .features {
+      display:flex;
+      gap:20px;
+      margin-top:30px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    #home .features .card {
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      width:220px;
+      box-shadow:0 3px 8px rgba(0,0,0,0.1);
+      text-align:center;
+    }
+
+    /* Templates */
+    .templates-grid {
+      display:flex;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .template-card {
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      width:220px;
+      box-shadow:0 3px 8px rgba(0,0,0,0.1);
+      transition:0.3s;
+      cursor:pointer;
+    }
+    .template-card:hover {
+      transform:translateY(-4px);
+      box-shadow:0 5px 12px rgba(0,0,0,0.15);
+    }
+    .template-card h3 {
+      margin:0 0 10px 0;
+      color:#341f97;
+    }
   </style>
 </head>
 <body>
@@ -105,21 +178,70 @@
     <!------------------------------------ Sidebar ------------------------------------>
     <aside>
       <ul>
-        <li>Boards</li>
-        <li>Templates</li>
-        <li>Home</li>
+        <li onclick="showPage('home')">Home</li>
+        <li onclick="showPage('boards')">Boards</li>
+        <li onclick="showPage('templates')">Templates</li>
       </ul>
     </aside>
 
     <!---------------------------------- Main Content ---------------------------------->
     <main>
-      <section class="board" id="board">
-        <!-- Add New List -->
-        <div class="list">
-          <h3>Add List</h3>
-          <div class="add-list">
-            <input id="newList" type="text" placeholder="List title">
-            <button onclick="addList()">Add</button>
+      <!-- Home -->
+      <section id="home">
+        <div class="hero">
+          <h2>Welcome to My Trello ✨</h2>
+          <p>Organize your tasks in style with boards & cards.</p>
+        </div>
+        <div class="features">
+          <div class="card">
+            <h3>Boards</h3>
+            <p>Create and manage custom boards.</p>
+          </div>
+          <div class="card">
+            <h3>Templates</h3>
+            <p>Use pre-built templates to save time.</p>
+          </div>
+          <div class="card">
+            <h3>Drag & Drop</h3>
+            <p>Move your tasks easily between lists.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Boards -->
+      <section id="boards" style="display:none;">
+        <h2>My Boards</h2>
+        <div class="board" id="board">
+          <!-- Add New List -->
+          <div class="list">
+            <h3>Add List</h3>
+            <div class="add-list">
+              <input id="newList" type="text" placeholder="List title">
+              <button onclick="addList()">Add</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Templates -->
+      <section id="templates" style="display:none;">
+        <h2>Templates</h2>
+        <div class="templates-grid">
+          <div class="template-card" onclick="loadTemplate('Project Planning')">
+            <h3>Project Planning</h3>
+            <p>Plan milestones and tasks effectively.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Study Schedule')">
+            <h3>Study Schedule</h3>
+            <p>Organize subjects, assignments & exams.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Shopping List')">
+            <h3>Shopping List</h3>
+            <p>Keep track of groceries & household items.</p>
+          </div>
+          <div class="template-card" onclick="loadTemplate('Event Planning')">
+            <h3>Event Planning</h3>
+            <p>Plan parties, weddings or meetings easily.</p>
           </div>
         </div>
       </section>
@@ -149,13 +271,11 @@
         `;
         const cardsEl=list.querySelector(".cards");
 
-        // show cards
         col.cards.forEach((text,cardIndex)=>{
           const c=document.createElement("div");
           c.className="card";
           c.draggable=true;
           c.innerHTML=`<span>${text}</span> <button class="del-btn" onclick="deleteCard(${colIndex},${cardIndex})">✕</button>`;
-          
           c.addEventListener("dragstart", e=>{
             e.dataTransfer.setData("text", JSON.stringify({from:colIndex,i:cardIndex}));
             setTimeout(()=>c.classList.add("ghost"),0);
@@ -164,7 +284,6 @@
           cardsEl.appendChild(c);
         });
 
-        // drop
         cardsEl.addEventListener("dragover", e=>e.preventDefault());
         cardsEl.addEventListener("drop", e=>{
           e.preventDefault();
@@ -175,7 +294,6 @@
           save(); render();
         });
 
-        // add card
         const add=document.createElement("div");
         add.className="add-card";
         add.innerHTML=`<input type="text" placeholder="New card"><button>Add</button>`;
@@ -190,7 +308,6 @@
         board.insertBefore(list, board.lastElementChild);
       });
     }
-// add...................................
 
     function addList(){
       const val=document.getElementById("newList").value.trim();
@@ -199,7 +316,7 @@
       document.getElementById("newList").value="";
       save(); render();
     }
-// delete...................................
+
     function deleteList(index){
       if(confirm("Delete this list and all its cards?")){
         data.splice(index,1);
@@ -212,7 +329,32 @@
       save(); render();
     }
 
+    // Page switch
+    function showPage(id){
+      document.querySelectorAll("main section").forEach(sec=>sec.style.display="none");
+      document.getElementById(id).style.display="block";
+    }
+
+    // Templates loader
+    function loadTemplate(name){
+      if(name==="Project Planning"){
+        data=[{title:"Backlog",cards:["Research","Design"]},{title:"In Progress",cards:["Development"]},{title:"Done",cards:[]}];
+      }
+      if(name==="Study Schedule"){
+        data=[{title:"Math",cards:["Algebra","Geometry"]},{title:"Science",cards:["Physics","Chemistry"]}];
+      }
+      if(name==="Shopping List"){
+        data=[{title:"Groceries",cards:["Milk","Bread","Eggs"]},{title:"Household",cards:["Soap","Detergent"]}];
+      }
+      if(name==="Event Planning"){
+        data=[{title:"Ideas",cards:["Theme","Guest list"]},{title:"In Progress",cards:["Book venue"]},{title:"Done",cards:["Invitations sent"]}];
+      }
+      save(); render(); showPage('boards');
+    }
+
     render();
   </script>
 </body>
 </html>
+
+
